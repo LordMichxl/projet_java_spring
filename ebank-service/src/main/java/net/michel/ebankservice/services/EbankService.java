@@ -3,6 +3,8 @@ package net.michel.ebankservice.services;
 import net.michel.ebankservice.entities.BankAccount;
 import net.michel.ebankservice.feign.CustomerRestClient;
 import net.michel.ebankservice.repository.BankAccountRepository;
+import org.springaicommunity.mcp.annotation.McpTool;
+import org.springaicommunity.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -19,11 +21,13 @@ public class EbankService {
         this.customerRestClient = customerRestClient;
     }
 
+    @McpTool(description = "Get all Bank accounts")
     public List<BankAccount> getAllBankAccounts() {
         return accountRepository.findAll();
     }
 
-    public BankAccount getBankAccountById(String id) {
+    @McpTool(description = "Get a bank account by id")
+    public BankAccount getBankAccountById(@McpToolParam(description = "The bank account id") String id) {
 
         BankAccount bankAccount = accountRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Account not found"));
@@ -32,7 +36,9 @@ public class EbankService {
                 customerRestClient.getCustomerById(bankAccount.getCustomerId()));
         return bankAccount;
     }
-    public BankAccount save(BankAccount bankAccount) {
+    @McpTool(description = "Save a new bank Account")
+    public BankAccount save(
+            @McpToolParam(description = "The bank account to save (balance, type, customerId)")BankAccount bankAccount) {
         try {
             bankAccount.setId(UUID.randomUUID().toString());
             bankAccount.setCreatedAt(new Date());
