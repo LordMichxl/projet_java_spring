@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
 
 @RestController
 public class EbankChatbotController {
@@ -32,6 +33,13 @@ public class EbankChatbotController {
         return chatClient.prompt(new Prompt(query))
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, "conversation-1"))
                 .call()
+                .content();
+    }
+    @GetMapping(value="/chatStream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> chatStream(@RequestParam(name = "query", defaultValue = "Bonjour")String query) {
+        return chatClient.prompt(new Prompt(query))
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, "conversation-1"))
+                .stream()
                 .content();
     }
 }

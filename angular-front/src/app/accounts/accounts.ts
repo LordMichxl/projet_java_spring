@@ -22,7 +22,7 @@ export class Accounts {
       map(resp => {
         return {accounts: resp, status: RequestStatus.SUCCESS};
       }),
-      catchError((err, caught) => {
+      catchError((err) => {
         return of({status: RequestStatus.ERROR, errorMessage: err.statusText});
       })
     );
